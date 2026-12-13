@@ -4,6 +4,17 @@ O Otavix Launcher mostra este arquivo na página "Novidades" do jogo. Cada atual
 "## <data> · <versão>" e o texto em português (### pt), inglês (### en) e, quando houver, espanhol (### es).
 As mais novas ficam em cima.
 
+## 13/12/2026 · engine 1.0.12
+### pt
+- **Notebooks com duas placas de vídeo:** o jogo passa a usar a placa dedicada (NVIDIA/AMD), e não a integrada. A nova opção avançada d3d12_gpu muda a escolha: high (padrão, a de alto desempenho), low (a econômica) ou default (a ordem do Windows, como antes).
+- **Motor:** correções internas na memória da GPU e nos objetos de sincronização, feitas para o próximo jogo; neste jogo a imagem e o desempenho seguem iguais.
+### en
+- **Laptops with two graphics cards:** the game now uses the dedicated card (NVIDIA/AMD) instead of the integrated one. The new advanced option d3d12_gpu changes the choice: high (default, the high-performance one), low (the power-saving one) or default (the Windows order, as before).
+- **Engine:** internal fixes to GPU memory handling and synchronization objects, made for the next game; in this game the image and performance stay the same.
+### es
+- **Portátiles con dos tarjetas gráficas:** el juego pasa a usar la tarjeta dedicada (NVIDIA/AMD) y no la integrada. La nueva opción avanzada d3d12_gpu cambia la elección: high (por defecto, la de alto rendimiento), low (la de bajo consumo) o default (el orden de Windows, como antes).
+- **Motor:** correcciones internas en la memoria de la GPU y en los objetos de sincronización, hechas para el próximo juego; en este juego la imagen y el rendimiento siguen iguales.
+
 ## 08/12/2026 · engine 1.0.11
 ### pt
 - **Diagnóstico:** nova opção avançada (d3d12_dred, desligada por padrão) que, se a placa de vídeo parar de responder, grava no log do jogo o que ela executava naquele momento. Serve para investigar esse tipo de fechamento; desligada, nada muda.
