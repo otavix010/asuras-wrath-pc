@@ -4,6 +4,17 @@ O Otavix Launcher mostra este arquivo na página "Novidades" do jogo. Cada atual
 "## <data> · <versão>" e o texto em português (### pt), inglês (### en) e, quando houver, espanhol (### es).
 As mais novas ficam em cima.
 
+## 25/12/2026 · engine 1.0.13
+### pt
+- **Estabilidade:** corrigida uma leitura de memória inválida nas animações, que podia travar a placa de vídeo no Linux (visto no Army of Two).
+- **Motor:** correções internas nas texturas que mudam durante a carga e na mistura de cores de 16 bits.
+### en
+- **Stability:** fixed an invalid memory read in animations that could hang the graphics card on Linux (seen in Army of Two).
+- **Engine:** internal fixes to textures that change while loading and to 16-bit color blending.
+### es
+- **Estabilidad:** corregida una lectura de memoria no válida en las animaciones, que podía bloquear la tarjeta gráfica en Linux (visto en Army of Two).
+- **Motor:** correcciones internas en las texturas que cambian durante la carga y en la mezcla de colores de 16 bits.
+
 ## 13/12/2026 · engine 1.0.12
 ### pt
 - **Notebooks com duas placas de vídeo:** o jogo passa a usar a placa dedicada (NVIDIA/AMD), e não a integrada. A nova opção avançada d3d12_gpu muda a escolha: high (padrão, a de alto desempenho), low (a econômica) ou default (a ordem do Windows, como antes).
