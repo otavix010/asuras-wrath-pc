@@ -14,10 +14,18 @@
 // lock (REX_ENTER_GLOBAL_LOCK).
 //   PORT_TRAVA_GUEST=global   every section on the global lock, as the SDK does (development: to compare)
 //   PORT_TRAVA_GUEST=nenhuma  no lock, only the compare-and-swap (development: to compare)
+// A thread that holds a line must never wait for anything else. Its lwarx or stwcx. may touch a page the runtime
+// protects (it watches the pages the GPU reads), and the runtime's handler of that fault takes the global lock, which
+// the video interrupt holds while it runs the game's routine and enters sections of its own: each waited for the other
+// and the game froze, picture and sound, for good. So a handler of the port's own, ahead of the runtime's
+// (guest_lock.cpp), gives the line back when a section faults, and the section's stwcx. fails, as on the console when
+// the reservation is lost; the game's loop then starts over. For that scripts/reservas.ps1 also turns each stwcx.'s
+// compare-and-swap into StoreConditional.
 // port.cmake adds this header after the generated one, whose macros it replaces.
 
 #pragma once
 
+#include <atomic>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
@@ -47,6 +55,12 @@ inline Line g_lines[1024];
 inline thread_local int t_depth = 0;
 inline thread_local std::mutex* t_line = nullptr;
 inline thread_local bool t_global = false;
+// this section faulted and gave its line back: its stwcx. must not store
+inline thread_local bool t_lost = false;
+
+// guest_lock.cpp. Installed by the first section, when the runtime's handler already is (the last one goes first).
+extern std::atomic<bool> g_handler;
+void InstallHandler();
 
 inline void EnterReservation(uint32_t address) {
   if (t_depth++ != 0 || g_mode == Mode::kNone) return;
@@ -55,8 +69,10 @@ inline void EnterReservation(uint32_t address) {
     t_global = true;
     return;
   }
-  t_line = &g_lines[(address >> 7) & 1023].mutex;
-  t_line->lock();
+  if (!g_handler.load(std::memory_order_relaxed)) [[unlikely]] InstallHandler();
+  std::mutex* line = &g_lines[(address >> 7) & 1023].mutex;
+  line->lock();
+  t_line = line;
 }
 
 inline void EnterGlobal() {
@@ -67,6 +83,7 @@ inline void EnterGlobal() {
 
 inline void Leave() {
   if (--t_depth != 0) return;
+  t_lost = false;
   if (t_global) {
     t_global = false;
     rex::thread::global_critical_region::mutex().unlock();
@@ -75,6 +92,18 @@ inline void Leave() {
     t_line = nullptr;
     line->unlock();
   }
+}
+
+// The compare-and-swaps in code of known layout (guest_lock.cpp): the handler sends one that faulted with the line held
+// to its second half, which makes the page writable (by then with no line) and answers that nothing was stored.
+extern "C" bool port_guest_cas32(void* address, uint32_t expected, uint32_t desired);
+extern "C" bool port_guest_cas64(void* address, uint64_t expected, uint64_t desired);
+
+inline bool StoreConditional(void* address, uint32_t expected, uint32_t desired) {
+  return !t_lost && port_guest_cas32(address, expected, desired);
+}
+inline bool StoreConditional(void* address, uint64_t expected, uint64_t desired) {
+  return !t_lost && port_guest_cas64(address, expected, desired);
 }
 
 }  // namespace port::guest_lock

@@ -8,26 +8,33 @@ section's REX_ENTER_GLOBAL_LOCK() moves below its lwarx/ldarx's address and beco
     // lwarx r9,0,r10           ->   ea = ctx.r10.u32;
     ea = ctx.r10.u32;                REX_ENTER_RESERVATION(ea);
 
+and each stwcx./stdcx.'s compare-and-swap becomes StoreConditional, which fails if the section lost its lock to a fault.
 A section of another shape keeps the global lock. A file is written only when it changes.
 #>
 param([Parameter(Mandatory = $true)][string]$Pasta)
 
 $ErrorActionPreference = 'Stop'
 $padrao = [regex]'(?m)^([ \t]*)REX_ENTER_GLOBAL_LOCK\(\);(\r?\n)([ \t]*// l[wd]arx [^\r\n]*\r?\n)([ \t]*ea = [^\r\n;]*;\r?\n)'
+$troca = [regex]('reinterpret_cast<std::atomic<uint(32|64)_t>\*>\(REX_RAW_ADDR\(ea\)\)->compare_exchange_strong\(' +
+    'ctx\.reserved\.u\1, (__builtin_bswap\1\([^\r\n;]*?\)), std::memory_order_acq_rel, std::memory_order_acquire\);')
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 $feitas = 0
 $restam = 0
+$trocas = 0
 foreach ($f in Get-ChildItem -LiteralPath $Pasta -Filter '*.cpp') {
     $texto = [IO.File]::ReadAllText($f.FullName)
-    if ($texto.IndexOf('REX_ENTER_GLOBAL_LOCK();') -lt 0) { continue }
+    if ($texto.IndexOf('REX_ENTER_GLOBAL_LOCK();') -lt 0 -and $texto.IndexOf('compare_exchange_strong(') -lt 0) { continue }
     $n = 0
     $novo = $padrao.Replace($texto, {
         param($m)
         $script:n++
         $m.Groups[3].Value + $m.Groups[4].Value + $m.Groups[1].Value + 'REX_ENTER_RESERVATION(ea);' + $m.Groups[2].Value
     })
+    $m = $troca.Matches($novo).Count
+    if ($m -gt 0) { $novo = $troca.Replace($novo, '::port::guest_lock::StoreConditional(REX_RAW_ADDR(ea), ctx.reserved.u$1, $2);') }
     $feitas += $n
+    $trocas += $m
     $restam += ([regex]::Matches($novo, 'REX_ENTER_GLOBAL_LOCK\(\);')).Count
-    if ($n -gt 0) { [IO.File]::WriteAllText($f.FullName, $novo, $utf8) }
+    if ($n -gt 0 -or $m -gt 0) { [IO.File]::WriteAllText($f.FullName, $novo, $utf8) }
 }
-Write-Output "reservas: $feitas secoes pelo endereco, $restam com a trava global"
+Write-Output "reservas: $feitas secoes pelo endereco, $restam com a trava global, $trocas gravacoes condicionais"

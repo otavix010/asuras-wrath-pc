@@ -22,6 +22,7 @@ function(port_setup target)
     # the game's atomic sections locked by their address, not by the runtime's global lock (src/port/guest_lock.h,
     # after the generated header, whose macros it replaces)
     if(TARGET ${target}_recomp)
+        target_sources(${target}_recomp PRIVATE "${CMAKE_CURRENT_LIST_DIR}/src/port/guest_lock.cpp")
         target_precompile_headers(${target}_recomp PRIVATE "${CMAKE_CURRENT_LIST_DIR}/src/port/guest_lock.h")
     endif()
     target_link_options(${target} PRIVATE "LINKER:/MAP:${CMAKE_CURRENT_BINARY_DIR}/${target}.map")
