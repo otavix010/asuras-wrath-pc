@@ -4,6 +4,14 @@ O Otavix Launcher mostra este arquivo na página "Novidades" do jogo. Cada atual
 "## <data> · <versão>" e o texto em português (### pt), inglês (### en) e, quando houver, espanhol (### es).
 As mais novas ficam em cima.
 
+## 26/12/2026 · engine 1.0.15
+### pt
+- **Abertura:** a espera com a tela preta para preparar os gráficos já guardados agora tem limite de 5 segundos, e o resto é preparado com o jogo rodando. Na primeira vez, alguns objetos podem aparecer com atraso no primeiro minuto, ou por mais tempo em PCs mais fracos.
+### en
+- **Startup:** the black-screen wait while stored graphics are prepared is now limited to 5 seconds, and the rest is prepared while the game runs. The first time, some objects may show up late during the first minute, or for longer on weaker PCs.
+### es
+- **Inicio:** la espera con la pantalla en negro para preparar los gráficos ya guardados ahora tiene un límite de 5 segundos, y el resto se prepara con el juego en marcha. La primera vez, algunos objetos pueden aparecer con retraso durante el primer minuto, o por más tiempo en PC más modestos.
+
 ## 26/12/2026 · engine 1.0.14
 ### pt
 - **Estabilidade:** corrigida uma trava rara em que o jogo congelava de vez, com a imagem e o som parados.

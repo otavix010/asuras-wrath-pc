@@ -48,12 +48,12 @@ foreach ($linha in Get-Content (Join-Path $R 'config\jogo.txt') -Encoding UTF8) 
     if ($linha -match '^\s*([a-z0-9_]+)\s*=\s*(.*?)\s*$') { $JOGO[$Matches[1]] = $Matches[2] }
 }
 # the tools, pinned
-# the Otavix Engine 360 1.0.14 (the runtime, the translator and their headers and libraries, in the same layout as the
+# the Otavix Engine 360 1.0.15 (the runtime, the translator and their headers and libraries, in the same layout as the
 # ReXGlue SDK it started from); its binaries come from the launcher's server only
-$SDK_VERSAO = 'otx-1.0.14'
+$SDK_VERSAO = 'otx-1.0.15'
 $SDK_URLS = @(
-    'https://otavix-launcher.otavix-launcher-servidor.workers.dev/v1/arquivos/releases/otavix010/otavix-engine-360/v1.0.14/otavix-engine-360-1.0.14-win-amd64.zip')
-$SDK_SHA256 = '9194f6244b2c199dd866ea33efd8a9baf6d2421d45a90e03059efb1d13046c2e'
+    'https://otavix-launcher.otavix-launcher-servidor.workers.dev/v1/arquivos/releases/otavix010/otavix-engine-360/v1.0.15/otavix-engine-360-1.0.15-win-amd64.zip')
+$SDK_SHA256 = '9bcc8bee93db8b4fbf0adb70bc96664194eafd5392b41a1716e5de5956279bb6'
 $LLVM_VERSAO = '23.1.3'
 $LLVM_URL = "https://github.com/llvm/llvm-project/releases/download/llvmorg-$LLVM_VERSAO/clang%2Bllvm-$LLVM_VERSAO-x86_64-pc-windows-msvc.tar.zst"
 $LLVM_SHA256 = '7e69dc07a4536b79ff24a651a2611990bf8eaab17ea560f1092707c4f31ba01d'
